@@ -30,13 +30,7 @@ class MedicaoController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $dados = $request->validate([
-            'obra_id' => 'required|integer',
-            'placa' => 'required|string|max:8',
-            'temperatura' => 'required',
-            'medido_em' => 'required|date',
-            'observacao' => 'nullable|string|max:500',
-        ]);
+        $dados = $request->validate($this->regras());
 
         $this->buscarObra($request, $dados['obra_id']);
 
@@ -60,11 +54,11 @@ class MedicaoController extends Controller
     {
         $medicao = $this->buscarMedicao($request, $id);
 
-        if ($request->has('obra_id')) {
-            $this->buscarObra($request, $request->input('obra_id'));
-        }
+        $dados = $request->validate(array_map(fn (array $regras) => ['sometimes', ...$regras], $this->regras()));
 
-        $dados = $request->only(['obra_id', 'placa', 'temperatura', 'medido_em', 'observacao']);
+        if (isset($dados['obra_id'])) {
+            $this->buscarObra($request, $dados['obra_id']);
+        }
 
         if (isset($dados['temperatura'])) {
             $dados['status'] = $this->calcularStatus((float) $dados['temperatura']);
@@ -80,6 +74,17 @@ class MedicaoController extends Controller
         $this->buscarMedicao($request, $id)->delete();
 
         return response()->noContent();
+    }
+
+    private function regras(): array
+    {
+        return [
+            'obra_id' => ['required', 'integer'],
+            'placa' => ['required', 'string', 'max:8'],
+            'temperatura' => ['required'],
+            'medido_em' => ['required', 'date'],
+            'observacao' => ['nullable', 'string', 'max:500'],
+        ];
     }
 
     private function calcularStatus(float $temperatura): string
