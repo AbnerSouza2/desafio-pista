@@ -44,3 +44,16 @@ it('continua mostrando, alterando e excluindo medição da própria empresa', fu
         ->assertJsonPath('data.observacao', 'Fundo da caçamba');
     $this->deleteJson("/api/medicoes/{$medicao->id}")->assertNoContent();
 });
+
+it('não cria medição na obra de outra empresa', function () {
+    $this->actingAs($this->usuario)
+        ->postJson('/api/medicoes', [
+            'obra_id' => $this->obraDeOutraEmpresa->id,
+            'placa' => 'ABC1D23',
+            'temperatura' => 160,
+            'medido_em' => '2026-12-01 08:00',
+        ])
+        ->assertNotFound();
+
+    expect(Medicao::count())->toBe(1);
+});
