@@ -22,6 +22,12 @@ Estas são as regras que o sistema deveria seguir. Quando o sistema e este docum
 
 7. O resumo mostra o total de medições da obra, quantas foram aprovadas, quantas foram reprovadas, o percentual
    de aprovação e a temperatura média de todas as medições. Uma obra sem medição mostra tudo zerado.
+   Se a carga foi medida mais de uma vez, conta só a última medição, menos na temperatura média.
+
+## Nova medição da mesma carga
+
+9. Uma carga reprovada pode ser medida de novo, enviando `medicao_anterior_id`. A obra e a placa têm que ser as mesmas.
+   Os detalhes estão em [decisoes-pedido-novo.md](decisoes-pedido-novo.md).
 
 ## Erros
 

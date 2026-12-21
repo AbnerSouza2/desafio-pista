@@ -39,6 +39,15 @@ curl -X POST http://localhost:8000/api/medicoes \
 
 Campos: `obra_id`, `placa`, `temperatura`, `medido_em` e, se quiser, `observacao`.
 
+Para medir de novo uma carga reprovada, envie também o `medicao_anterior_id`, com a mesma obra e a mesma placa:
+
+```sh
+curl -X POST http://localhost:8000/api/medicoes \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"obra_id": 1, "placa": "RTA1A10", "temperatura": 155, "medido_em": "2026-12-01 08:20", "medicao_anterior_id": 1}'
+```
+
 ## Listar, ver, alterar e excluir
 
 ```sh
