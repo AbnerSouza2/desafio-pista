@@ -43,7 +43,7 @@ class MedicaoController extends Controller
         $temperatura = (float) $dados['temperatura'];
 
         $dados['temperatura'] = $temperatura;
-        $dados['status'] = ($temperatura >= 150 && $temperatura <= 170) ? 'aprovado' : 'reprovado';
+        $dados['status'] = $this->calcularStatus($temperatura);
         $dados['user_id'] = $request->user()->id;
 
         $medicao = Medicao::create($dados);
@@ -64,7 +64,13 @@ class MedicaoController extends Controller
             $this->buscarObra($request, $request->input('obra_id'));
         }
 
-        $medicao->update($request->only(['obra_id', 'placa', 'temperatura', 'medido_em', 'observacao']));
+        $dados = $request->only(['obra_id', 'placa', 'temperatura', 'medido_em', 'observacao']);
+
+        if (isset($dados['temperatura'])) {
+            $dados['status'] = $this->calcularStatus((float) $dados['temperatura']);
+        }
+
+        $medicao->update($dados);
 
         return new MedicaoResource($medicao);
     }
@@ -74,6 +80,11 @@ class MedicaoController extends Controller
         $this->buscarMedicao($request, $id)->delete();
 
         return response()->noContent();
+    }
+
+    private function calcularStatus(float $temperatura): string
+    {
+        return $temperatura >= 150 && $temperatura <= 170 ? 'aprovado' : 'reprovado';
     }
 
     private function medicoesDaEmpresa(Request $request): Builder
