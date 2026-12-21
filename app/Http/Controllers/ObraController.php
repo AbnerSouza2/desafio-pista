@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Medicao;
 use App\Models\Obra;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,10 +21,8 @@ class ObraController extends Controller
     {
         $obra = Obra::where('empresa_id', $request->user()->empresa_id)->findOrFail($id);
 
-        $consulta = Medicao::where('obra_id', $obra->id);
-
-        $total = $consulta->count();
-        $aprovadas = $consulta->where('status', 'aprovado')->count();
+        $total = $obra->medicoes()->count();
+        $aprovadas = $obra->medicoes()->where('status', 'aprovado')->count();
         $reprovadas = $total - $aprovadas;
 
         return response()->json([
@@ -33,8 +30,8 @@ class ObraController extends Controller
             'total' => $total,
             'aprovadas' => $aprovadas,
             'reprovadas' => $reprovadas,
-            'percentual_aprovado' => round($aprovadas / $total * 100, 1),
-            'temperatura_media' => round((float) $consulta->avg('temperatura'), 1),
+            'percentual_aprovado' => $total > 0 ? round($aprovadas / $total * 100, 1) : 0,
+            'temperatura_media' => round((float) $obra->medicoes()->avg('temperatura'), 1),
         ]);
     }
 }
