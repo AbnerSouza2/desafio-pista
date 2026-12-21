@@ -18,3 +18,11 @@ it('ignora o status enviado na alteração', function () {
 
     expect($this->medicao->fresh()->status)->toBe('reprovado');
 });
+
+it('não troca quem registrou a medição', function () {
+    $outraPessoa = User::factory()->create();
+
+    $this->putJson("/api/medicoes/{$this->medicao->id}", ['user_id' => $outraPessoa->id]);
+
+    expect($this->medicao->fresh()->user_id)->toBe($this->usuario->id);
+});
