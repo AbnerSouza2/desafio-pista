@@ -64,7 +64,7 @@ class MedicaoController extends Controller
             $this->buscarObra($request, $request->input('obra_id'));
         }
 
-        $medicao->update($request->except('status'));
+        $medicao->update($request->only(['obra_id', 'placa', 'temperatura', 'medido_em', 'observacao']));
 
         return new MedicaoResource($medicao);
     }
