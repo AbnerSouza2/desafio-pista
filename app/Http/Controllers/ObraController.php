@@ -21,8 +21,8 @@ class ObraController extends Controller
     {
         $obra = Obra::where('empresa_id', $request->user()->empresa_id)->findOrFail($id);
 
-        $total = $obra->medicoes()->count();
-        $aprovadas = $obra->medicoes()->where('status', 'aprovado')->count();
+        $total = $obra->medicoes()->doesntHave('novaMedicao')->count();
+        $aprovadas = $obra->medicoes()->doesntHave('novaMedicao')->where('status', 'aprovado')->count();
         $reprovadas = $total - $aprovadas;
 
         return response()->json([
