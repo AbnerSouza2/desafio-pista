@@ -80,7 +80,7 @@ class MedicaoController extends Controller
     {
         return [
             'obra_id' => ['required', 'integer'],
-            'placa' => ['required', 'string', 'max:8'],
+            'placa' => ['required', 'string', 'regex:/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/'],
             'temperatura' => ['required', 'numeric', 'between:0,300', 'decimal:0,1'],
             'medido_em' => ['required', 'date', 'before_or_equal:now'],
             'observacao' => ['nullable', 'string', 'max:500'],
