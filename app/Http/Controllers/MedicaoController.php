@@ -64,7 +64,7 @@ class MedicaoController extends Controller
             $this->buscarObra($request, $request->input('obra_id'));
         }
 
-        $medicao->update($request->all());
+        $medicao->update($request->except('status'));
 
         return new MedicaoResource($medicao);
     }
