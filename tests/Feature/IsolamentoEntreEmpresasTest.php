@@ -57,3 +57,13 @@ it('não cria medição na obra de outra empresa', function () {
 
     expect(Medicao::count())->toBe(1);
 });
+
+it('não move medição para a obra de outra empresa', function () {
+    $medicao = Medicao::factory()->create(['obra_id' => $this->obra->id, 'user_id' => $this->usuario->id]);
+
+    $this->actingAs($this->usuario)
+        ->putJson("/api/medicoes/{$medicao->id}", ['obra_id' => $this->obraDeOutraEmpresa->id])
+        ->assertNotFound();
+
+    expect($medicao->fresh()->obra_id)->toBe($this->obra->id);
+});
