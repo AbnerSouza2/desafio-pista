@@ -30,20 +30,14 @@ class MedicaoController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $dados = $request->validate([
-            'obra_id' => 'required|integer',
-            'placa' => 'required|string|max:8',
-            'temperatura' => 'required',
-            'medido_em' => 'required|date',
-            'observacao' => 'nullable|string|max:500',
-        ]);
+        $dados = $request->validate($this->regras());
 
         $this->buscarObra($request, $dados['obra_id']);
 
         $temperatura = (float) $dados['temperatura'];
 
         $dados['temperatura'] = $temperatura;
-        $dados['status'] = ($temperatura >= 150 && $temperatura <= 170) ? 'aprovado' : 'reprovado';
+        $dados['status'] = $this->calcularStatus($temperatura);
         $dados['user_id'] = $request->user()->id;
 
         $medicao = Medicao::create($dados);
@@ -60,11 +54,17 @@ class MedicaoController extends Controller
     {
         $medicao = $this->buscarMedicao($request, $id);
 
-        if ($request->has('obra_id')) {
-            $this->buscarObra($request, $request->input('obra_id'));
+        $dados = $request->validate(array_map(fn (array $regras) => ['sometimes', ...$regras], $this->regras()));
+
+        if (isset($dados['obra_id'])) {
+            $this->buscarObra($request, $dados['obra_id']);
         }
 
-        $medicao->update($request->all());
+        if (isset($dados['temperatura'])) {
+            $dados['status'] = $this->calcularStatus((float) $dados['temperatura']);
+        }
+
+        $medicao->update($dados);
 
         return new MedicaoResource($medicao);
     }
@@ -74,6 +74,22 @@ class MedicaoController extends Controller
         $this->buscarMedicao($request, $id)->delete();
 
         return response()->noContent();
+    }
+
+    private function regras(): array
+    {
+        return [
+            'obra_id' => ['required', 'integer'],
+            'placa' => ['required', 'string', 'regex:/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/'],
+            'temperatura' => ['required', 'numeric', 'between:0,300', 'decimal:0,1'],
+            'medido_em' => ['required', 'date', 'before_or_equal:now'],
+            'observacao' => ['nullable', 'string', 'max:500'],
+        ];
+    }
+
+    private function calcularStatus(float $temperatura): string
+    {
+        return $temperatura >= 150 && $temperatura <= 170 ? 'aprovado' : 'reprovado';
     }
 
     private function medicoesDaEmpresa(Request $request): Builder
