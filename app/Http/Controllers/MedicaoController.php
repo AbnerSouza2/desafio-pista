@@ -60,6 +60,10 @@ class MedicaoController extends Controller
     {
         $medicao = $this->buscarMedicao($request, $id);
 
+        if ($request->has('obra_id')) {
+            $this->buscarObra($request, $request->input('obra_id'));
+        }
+
         $medicao->update($request->all());
 
         return new MedicaoResource($medicao);
