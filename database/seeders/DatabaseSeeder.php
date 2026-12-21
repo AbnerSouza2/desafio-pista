@@ -28,13 +28,13 @@ class DatabaseSeeder extends Seeder
 
         $daAlfa = [
             ['RTA1A10', 149.9, '2026-12-01 08:10', 'reprovado', $ana],
-            ['RTA1A11', 150.0, '2026-12-01 08:35', 'reprovado', $ana],
+            ['RTA1A11', 150.0, '2026-12-01 08:35', 'aprovado', $ana],
             ['RTB2B20', 152.3, '2026-12-01 09:05', 'aprovado', $bruno],
             ['RTB2B21', 158.4, '2026-12-01 09:40', 'aprovado', $bruno],
             ['RTC3C30', 160.5, '2026-12-02 08:15', 'aprovado', $ana],
             ['RTC3C31', 163.0, '2026-12-02 08:50', 'aprovado', $ana],
             ['RTD4D40', 167.8, '2026-12-02 09:30', 'aprovado', $bruno],
-            ['RTD4D41', 170.0, '2026-12-02 10:05', 'reprovado', $bruno],
+            ['RTD4D41', 170.0, '2026-12-02 10:05', 'aprovado', $bruno],
             ['RTE5E50', 170.1, '2026-12-03 08:20', 'reprovado', $ana],
             ['RTE5E51', 174.6, '2026-12-03 08:55', 'reprovado', $ana],
         ];
