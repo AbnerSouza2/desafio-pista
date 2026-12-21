@@ -33,7 +33,7 @@ class ObraController extends Controller
             'total' => $total,
             'aprovadas' => $aprovadas,
             'reprovadas' => $reprovadas,
-            'percentual_aprovado' => round($aprovadas / $total * 100, 1),
+            'percentual_aprovado' => $total > 0 ? round($aprovadas / $total * 100, 1) : 0,
             'temperatura_media' => round((float) $consulta->avg('temperatura'), 1),
         ]);
     }
