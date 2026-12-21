@@ -36,3 +36,26 @@ it('responde 422 quando a alteração tem dado inválido', function (array $dado
 it('responde 404 ao mudar para uma obra que não existe', function () {
     $this->putJson("/api/medicoes/{$this->medicao->id}", ['obra_id' => 999])->assertNotFound();
 });
+
+it('recusa temperatura inválida', function (mixed $temperatura) {
+    $this->postJson('/api/medicoes', dadosDaMedicao($this->obra->id, ['temperatura' => $temperatura]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('temperatura');
+
+    $this->putJson("/api/medicoes/{$this->medicao->id}", ['temperatura' => $temperatura])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('temperatura');
+
+    expect(Medicao::count())->toBe(1)
+        ->and($this->medicao->fresh()->temperatura)->toBe(160.0);
+})->with([
+    'texto' => 'abc',
+    'negativa' => -0.1,
+    'acima de 300' => 300.1,
+    'duas casas decimais' => 160.55,
+]);
+
+it('aceita os limites da temperatura', function (int|float $temperatura) {
+    $this->postJson('/api/medicoes', dadosDaMedicao($this->obra->id, ['temperatura' => $temperatura]))
+        ->assertCreated();
+})->with([0, 300, 160.5]);
