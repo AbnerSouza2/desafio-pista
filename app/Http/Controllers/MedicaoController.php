@@ -82,7 +82,7 @@ class MedicaoController extends Controller
             'obra_id' => ['required', 'integer'],
             'placa' => ['required', 'string', 'max:8'],
             'temperatura' => ['required', 'numeric', 'between:0,300', 'decimal:0,1'],
-            'medido_em' => ['required', 'date'],
+            'medido_em' => ['required', 'date', 'before_or_equal:now'],
             'observacao' => ['nullable', 'string', 'max:500'],
         ];
     }
