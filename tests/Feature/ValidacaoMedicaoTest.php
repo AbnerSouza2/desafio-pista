@@ -59,3 +59,22 @@ it('aceita os limites da temperatura', function (int|float $temperatura) {
     $this->postJson('/api/medicoes', dadosDaMedicao($this->obra->id, ['temperatura' => $temperatura]))
         ->assertCreated();
 })->with([0, 300, 160.5]);
+
+it('recusa data no futuro', function () {
+    $amanha = now()->addDay()->format('Y-m-d H:i');
+
+    $this->postJson('/api/medicoes', dadosDaMedicao($this->obra->id, ['medido_em' => $amanha]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('medido_em');
+
+    $this->putJson("/api/medicoes/{$this->medicao->id}", ['medido_em' => $amanha])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('medido_em');
+
+    expect(Medicao::count())->toBe(1);
+});
+
+it('aceita a data e hora de agora', function () {
+    $this->postJson('/api/medicoes', dadosDaMedicao($this->obra->id, ['medido_em' => now()->format('Y-m-d H:i')]))
+        ->assertCreated();
+});
