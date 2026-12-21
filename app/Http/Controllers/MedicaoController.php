@@ -31,12 +31,14 @@ class MedicaoController extends Controller
     public function store(Request $request): JsonResponse
     {
         $dados = $request->validate([
-            'obra_id' => 'required|exists:obras,id',
+            'obra_id' => 'required|integer',
             'placa' => 'required|string|max:8',
             'temperatura' => 'required',
             'medido_em' => 'required|date',
             'observacao' => 'nullable|string|max:500',
         ]);
+
+        $this->buscarObra($request, $dados['obra_id']);
 
         $temperatura = (float) $dados['temperatura'];
 
@@ -80,5 +82,10 @@ class MedicaoController extends Controller
     private function buscarMedicao(Request $request, int $id): Medicao
     {
         return $this->medicoesDaEmpresa($request)->findOrFail($id);
+    }
+
+    private function buscarObra(Request $request, mixed $id): Obra
+    {
+        return Obra::where('empresa_id', $request->user()->empresa_id)->findOrFail($id);
     }
 }
