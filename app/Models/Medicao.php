@@ -8,9 +8,10 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Table('medicoes')]
-#[Fillable(['obra_id', 'user_id', 'placa', 'temperatura', 'medido_em', 'status', 'observacao'])]
+#[Fillable(['obra_id', 'user_id', 'placa', 'temperatura', 'medido_em', 'status', 'observacao', 'medicao_anterior_id'])]
 class Medicao extends Model
 {
     /** @use HasFactory<MedicaoFactory> */
@@ -27,6 +28,11 @@ class Medicao extends Model
     public function obra(): BelongsTo
     {
         return $this->belongsTo(Obra::class);
+    }
+
+    public function novaMedicao(): HasOne
+    {
+        return $this->hasOne(Medicao::class, 'medicao_anterior_id');
     }
 
     public function user(): BelongsTo

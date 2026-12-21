@@ -19,6 +19,7 @@ class MedicaoResource extends JsonResource
         return [
             'id' => $this->id,
             'obra_id' => $this->obra_id,
+            'medicao_anterior_id' => $this->medicao_anterior_id,
             'placa' => $this->placa,
             'temperatura' => $this->temperatura,
             'medido_em' => $this->medido_em->format('Y-m-d H:i'),
