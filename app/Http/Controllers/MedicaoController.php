@@ -42,7 +42,7 @@ class MedicaoController extends Controller
         $temperatura = (float) $dados['temperatura'];
 
         $dados['temperatura'] = $temperatura;
-        $dados['status'] = ($temperatura > 150 && $temperatura < 170) ? 'aprovado' : 'reprovado';
+        $dados['status'] = ($temperatura >= 150 && $temperatura <= 170) ? 'aprovado' : 'reprovado';
         $dados['user_id'] = $request->user()->id;
 
         $medicao = Medicao::create($dados);
