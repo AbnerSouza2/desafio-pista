@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\MedicaoResource;
 use App\Models\Medicao;
 use App\Models\Obra;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -14,9 +15,7 @@ class MedicaoController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $obras = Obra::where('empresa_id', $request->user()->empresa_id)->pluck('id');
-
-        $consulta = Medicao::whereIn('obra_id', $obras)->orderByDesc('medido_em');
+        $consulta = $this->medicoesDaEmpresa($request)->orderByDesc('medido_em');
 
         if ($request->filled('obra_id')) {
             $consulta->where('obra_id', $request->input('obra_id'));
@@ -32,12 +31,14 @@ class MedicaoController extends Controller
     public function store(Request $request): JsonResponse
     {
         $dados = $request->validate([
-            'obra_id' => 'required|exists:obras,id',
+            'obra_id' => 'required|integer',
             'placa' => 'required|string|max:8',
             'temperatura' => 'required',
             'medido_em' => 'required|date',
             'observacao' => 'nullable|string|max:500',
         ]);
+
+        $this->buscarObra($request, $dados['obra_id']);
 
         $temperatura = (float) $dados['temperatura'];
 
@@ -50,24 +51,45 @@ class MedicaoController extends Controller
         return (new MedicaoResource($medicao))->response()->setStatusCode(201);
     }
 
-    public function show(int $id): MedicaoResource
+    public function show(Request $request, int $id): MedicaoResource
     {
-        return new MedicaoResource(Medicao::findOrFail($id));
+        return new MedicaoResource($this->buscarMedicao($request, $id));
     }
 
     public function update(Request $request, int $id): MedicaoResource
     {
-        $medicao = Medicao::findOrFail($id);
+        $medicao = $this->buscarMedicao($request, $id);
+
+        if ($request->has('obra_id')) {
+            $this->buscarObra($request, $request->input('obra_id'));
+        }
 
         $medicao->update($request->all());
 
         return new MedicaoResource($medicao);
     }
 
-    public function destroy(int $id): Response
+    public function destroy(Request $request, int $id): Response
     {
-        Medicao::findOrFail($id)->delete();
+        $this->buscarMedicao($request, $id)->delete();
 
         return response()->noContent();
+    }
+
+    private function medicoesDaEmpresa(Request $request): Builder
+    {
+        $obras = Obra::where('empresa_id', $request->user()->empresa_id)->pluck('id');
+
+        return Medicao::whereIn('obra_id', $obras);
+    }
+
+    private function buscarMedicao(Request $request, int $id): Medicao
+    {
+        return $this->medicoesDaEmpresa($request)->findOrFail($id);
+    }
+
+    private function buscarObra(Request $request, mixed $id): Obra
+    {
+        return Obra::where('empresa_id', $request->user()->empresa_id)->findOrFail($id);
     }
 }
