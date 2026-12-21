@@ -78,3 +78,20 @@ it('aceita a data e hora de agora', function () {
     $this->postJson('/api/medicoes', dadosDaMedicao($this->obra->id, ['medido_em' => now()->format('Y-m-d H:i')]))
         ->assertCreated();
 });
+
+it('recusa placa fora do formato', function (string $placa) {
+    $this->postJson('/api/medicoes', dadosDaMedicao($this->obra->id, ['placa' => $placa]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('placa');
+
+    $this->putJson("/api/medicoes/{$this->medicao->id}", ['placa' => $placa])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('placa');
+
+    expect(Medicao::count())->toBe(1);
+})->with(['ABC-1234', '123', 'ABCD123', 'ABC12345', 'abc1d23']);
+
+it('aceita os dois formatos de placa', function (string $placa) {
+    $this->postJson('/api/medicoes', dadosDaMedicao($this->obra->id, ['placa' => $placa]))
+        ->assertCreated();
+})->with(['ABC1D23', 'ABC1234']);
